@@ -49,7 +49,7 @@ export default function Admin() {
         const credentials = Object.fromEntries(new FormData(e.currentTarget));
         run(async()=>{await api(status.setup?"setup":"login",JSON.stringify(credentials)); await refresh()});
       }}>
-        <label className="block">Username<input required autoComplete="username" name="username" className={field}/></label>
+        <label className="block">Username<input required defaultValue={import.meta.env.DEV ? import.meta.env.VITE_ADMIN_USER : ""} autoComplete="username" name="username" className={field}/></label>
         <label className="block">Password {status.setup && "(12 characters minimum)"}<input required minLength={12} name="password" type="password" autoComplete={status.setup?"new-password":"current-password"} className={field}/></label>
         <Button disabled={busy} className="w-full bg-royal-blue">{status.setup?"Create account":"Sign in"}</Button>
       </form>}

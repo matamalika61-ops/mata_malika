@@ -33,18 +33,18 @@ const Navigation = () => {
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <a href="#home" className="flex text-royal-blue" onClick={() => setIsMobileMenuOpen(false)}><Brand /></a>
+          <a href="#home" className="flex text-neutral-900" onClick={() => setIsMobileMenuOpen(false)}><Brand /></a>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center space-x-8">
+          <div className="hidden lg:flex items-center space-x-4 xl:space-x-8">
             {sections.map((item) => (
               <a
                 key={item.name}
                 href={item.path}
                 className={`text-sm font-medium transition-colors duration-200 ${
                   active === item.path
-                    ? "text-law-gold border-b-2 border-law-gold pb-1"
-                    : "text-gray-700 hover:text-royal-blue"
+                    ? "text-neutral-900 border-b-2 border-neutral-900 pb-1"
+                    : "text-gray-700 hover:text-neutral-900"
                 }`}
               >
                 {item.name}
@@ -56,7 +56,7 @@ const Navigation = () => {
           <div className="hidden lg:block">
             <Button
               asChild
-              className="bg-law-gold hover:bg-law-gold/90 text-royal-blue font-semibold px-6 py-2 rounded-lg transition-all duration-200 hover:shadow-lg"
+              className="bg-white border border-neutral-300 shadow-sm hover:bg-neutral-100 text-neutral-900 font-semibold px-6 py-2 rounded-lg transition-all duration-200 hover:shadow-lg"
             >
               <a href="#contact">Contact Us</a>
             </Button>
@@ -85,8 +85,8 @@ const Navigation = () => {
                   href={item.path}
                   className={`text-sm font-medium transition-colors duration-200 ${
                     active === item.path
-                      ? "text-law-gold"
-                      : "text-gray-700 hover:text-royal-blue"
+                      ? "text-neutral-900"
+                      : "text-gray-700 hover:text-neutral-900"
                   }`}
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
@@ -94,7 +94,7 @@ const Navigation = () => {
                 </a>
               ))}
               <Button asChild
-                className="bg-law-gold hover:bg-law-gold/90 text-royal-blue font-semibold w-full mt-4"
+                className="bg-white border border-neutral-300 shadow-sm hover:bg-neutral-100 text-neutral-900 font-semibold w-full mt-4"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 <a href="#contact">Contact Us</a>
