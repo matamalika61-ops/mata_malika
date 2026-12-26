@@ -7,27 +7,13 @@ import valley from "../img/river-valley.png";
 import survey from "../img/seti-river-survey.png";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Pause, Play, SkipForward, Volume2, VolumeX } from "lucide-react";
-import { api, Slide } from "../slides";
+import { usePublished } from "../publishing";
+import type { Slide } from "../slides";
 
 const defaults: Slide[] = [valley,survey].map((id,i)=>({
   id, type:"image/png", ad:false, title:i?"Seti River survey":"Bajhang river valley"
 }));
 defaults.unshift({id:"/media/seti-hero.jpg",type:"image/jpeg",title:"Seti River valley in Bajhang",ad:false});
-const photos = ["Community members at a meeting", "Outdoor public hearing", "Speakers at the public hearing", "Residents gathered outside the meeting hall"];
-const visits = [
-  "Two visitors at the Thalara bridge entrance",
-  "Residents listening during the outdoor discussion",
-  "Group portrait after the public hearing",
-  "Visitors outside the Thalara ward office",
-  "Public hearing participants seated at the front of the hall",
-  "Suspension bridge beside the forest office in Malumela",
-];
-const galleryPhotos = [
-  ...photos.map((alt,i)=>({alt,url:"/media/meeting-"+(i+1)+".jpeg"})),
-  ...visits.map((alt,i)=>({alt,url:"/media/community-"+(i+2)+".jpeg"})),
-];
-const galleryVideos = ["meeting-5","meeting-6","community-8","community-9","community-10"];
-
 const systems = [
   { icon: Dam, title: "River Intake", description: "The intake will divert water from the Seti River. Settling basins will remove sediment before the water enters the headrace tunnel." },
   { icon: Fan, title: "Powerhouse", description: "Water will drive two 36 MW vertical Francis turbines. A tailrace tunnel will return the water to the river." },
@@ -41,14 +27,13 @@ const stats = [
 ];
 
 const Home = () => {
-  const [slides,setSlides] = useState(defaults);
+  const slides = defaults;
+  const items = usePublished();
   const [index,setIndex] = useState(0);
   const [paused,setPaused] = useState(false);
-  const [ad,setAd] = useState<Slide | null>(() =>
-    (location.hash && location.hash !== "#home") || document.referrer.startsWith(location.origin + "/") ? null :
-    {id:"/media/opening.mp4",type:"video/mp4",title:"Project introduction",ad:true}
-  );
-  const src = ad?.id.startsWith("/") ? ad.id : "/api/media/"+ad?.id;
+  const [dismissed,setDismissed] = useState(!!location.hash || document.referrer.startsWith(location.origin+"/"));
+  const ad = !dismissed ? items?.find(i=>i.kind==="Advertisement") : undefined;
+  const src = ad?.url;
   const player = useRef<HTMLVideoElement>(null);
   const [started,setStarted] = useState(false);
   const [muted,setMuted] = useState(false);
@@ -73,17 +58,10 @@ const Home = () => {
   },[src]);
 
   const move = (step:number)=>setIndex(i=>(i+slides.length+step)%slides.length);
-  useEffect(()=>{
-    if (!import.meta.env.DEV) return;
-    api("slides").then((list:Slide[])=>{
-      const photos = list.filter(s=>!s.ad);
-      setAd(previous=>previous && (list.find(s=>s.ad) ?? previous));
-      setSlides(photos.length?photos:defaults);
-    }).catch(()=>{}); // Static previews use the bundled project photos.
-  },[]);
+
   useEffect(()=>{
     if (ad) {
-      const close = () => setAd(null);
+      const close = () => setDismissed(true);
       const escape = (event:KeyboardEvent) => { if(event.key==="Escape") close(); };
       const overflow = document.body.style.overflow;
       document.body.style.overflow = "hidden";
@@ -117,29 +95,29 @@ const Home = () => {
                 onClick={()=>{if(player.current) player.current.muted=!player.current.muted}}>
                 {muted?<><VolumeX size={18}/>Sound on</>:<Volume2 size={18}/>}
               </button>}
-              <button autoFocus onClick={()=>setAd(null)} className="flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-neutral-900 shadow-lg hover:bg-neutral-100 focus-visible:ring-2">
+              <button autoFocus onClick={()=>setDismissed(true)} className="flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-neutral-900 shadow-lg hover:bg-neutral-100 focus-visible:ring-2">
                 Skip <SkipForward size={16}/>
               </button>
             </div>
             {ad.type==="video/mp4" ?
               <div className="relative aspect-video w-[min(96vw,calc((100dvh_-_6rem)*1.7778))] overflow-hidden rounded-2xl shadow-2xl">
                 <video ref={player} key={src} src={src} preload="auto" playsInline aria-label={ad.title}
-                  poster={src==="/media/opening.mp4"?"/media/opening.jpg":undefined}
+                  poster={src?.endsWith("/media/opening.mp4")?"/media/opening.jpg":undefined}
                   onVolumeChange={e=>setMuted(e.currentTarget.muted)}
                   onPlaying={()=>{setStarted(true);setNeedsTap(false)}}
-                  onEnded={()=>setAd(null)} onError={()=>setAd(null)}
+                  onEnded={()=>setDismissed(true)} onError={()=>setDismissed(true)}
                   className="w-full h-full object-contain bg-black"/>
                 {needsTap && <button className="absolute inset-0 m-auto flex h-12 w-fit items-center gap-2 rounded-full bg-white px-5 font-medium"
                   onClick={()=>{
                     const video=player.current;
-                    if(video){video.muted=false;video.play().catch(()=>setAd(null));}
+                    if(video){video.muted=false;video.play().catch(()=>setDismissed(true));}
                   }}><Play size={18}/>Play with sound</button>}
               </div> :
               <img src={src} alt={ad.title} className="max-h-[calc(100dvh-7rem)] max-w-[94vw] rounded-2xl shadow-2xl"/>}
           </div>
         </div>}
         <div className="absolute inset-0">
-          {slides.map((s,i)=>(!ad || (started && i===0)) && <img key={s.id} fetchPriority={ad?"low":i===0?"high":"auto"} src={defaults.includes(s)?s.id:"/api/media/"+s.id} alt={s.title} aria-hidden={index!==i} className={"absolute inset-0 w-full h-full object-cover transition-opacity duration-700 "+(index===i?"opacity-100":"opacity-0")}/>)}
+          {slides.map((s,i)=>(!ad || (started && i===0)) && <img key={s.id} fetchPriority={ad?"low":i===0?"high":"auto"} src={s.id} alt={s.title} aria-hidden={index!==i} className={"absolute inset-0 w-full h-full object-cover transition-opacity duration-700 "+(index===i?"opacity-100":"opacity-0")}/>)}
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.12),rgba(0,0,0,.55)_42%,rgba(0,0,0,.58)_65%,rgba(0,0,0,.18))]" />
         </div>
         <div className="relative z-10 container mx-auto px-4 text-center text-white">
@@ -334,20 +312,23 @@ export const pages = {
   news: () => (
     <News />
   ),
-  gallery: () => (
+  gallery: function Gallery() {
+    const items = usePublished() ?? [];
+    return (
       <section id="gallery" className="bg-stone-50 py-16">
         <div className="container mx-auto px-4">
           <h2 className="font-serif text-4xl font-bold text-neutral-900 text-center mb-10">Gallery</h2>
           <div className="grid sm:grid-cols-2 gap-6">
-            {galleryPhotos.map(({alt,url})=>(
+            {items.filter(i=>i.kind==="Photo").map(({title:alt,url})=>(
               <a href={url} key={url} target="_blank" rel="noreferrer">
                 <img src={url} alt={alt} loading="lazy" className="w-full aspect-video object-contain bg-stone-100 rounded-lg shadow-md"/>
               </a>
             ))}
-            {galleryVideos.map((name,i)=><video key={name} controls playsInline preload="none" aria-label={"Gallery video "+(i+1)}
-              src={"/media/"+name+".mp4"} className="w-full aspect-video bg-black rounded-lg shadow-md"/>)}
+            {items.filter(i=>i.kind==="Video").map(({title,url})=><figure key={url}><video controls playsInline preload="metadata" aria-label={title}
+              src={url} className="w-full aspect-video bg-black rounded-lg shadow-md"/><figcaption className="mt-2">{title}</figcaption></figure>)}
           </div>
         </div>
       </section>
-  ),
+    );
+  },
 };
