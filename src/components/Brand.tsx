@@ -7,6 +7,7 @@ export const sections = [
   { name: "About the Project", path: "#project" },
   { name: "Infrastructure", path: "#infrastructure" },
   { name: "Cascade", path: "#cascade" },
+  { name: "Community", path: "#community" },
   { name: "News", path: "#news" },
   { name: "Gallery", path: "#gallery" },
 ];

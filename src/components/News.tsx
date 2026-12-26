@@ -13,7 +13,7 @@ export default function News() {
     <section id="news" aria-labelledby="news-heading" className="border-t py-16 text-neutral-900">
       <div className="mx-auto max-w-6xl px-4">
         <h2 id="news-heading" className="font-serif text-4xl font-bold mb-8">News &amp; Updates</h2>
-        <p className="mb-5 text-sm text-neutral-600">Original records require ChatGPT sign-in and access to the project archive.</p>
+        <p className="mb-5 text-sm text-neutral-600">Official letters require ChatGPT sign-in and access to the project archive.</p>
         <div className="divide-y border-y">
           {updates.map(({ date, source, title, body, links }) => (
             <article key={date+title} className="grid md:grid-cols-4 gap-3 md:gap-8 py-7">
@@ -31,6 +31,15 @@ export default function News() {
               </div>
             </article>
           ))}
+        </div>
+        <h3 className="mt-8 font-serif text-2xl font-semibold">Project Brochures</h3>
+        <div className="mt-4 flex flex-wrap gap-x-8 gap-y-4 font-medium underline underline-offset-4">
+          <a href="https://www.scribd.com/document/873020427/Malumela-Seti-Nadi-PHP-Changed2" target="_blank" rel="noopener noreferrer">
+            Malumela Seti Nadi · Scribd ↗
+          </a>
+          <a href="https://www.scribd.com/document/873020437/Maakali-Seti-Cascade-PHP-Changed2" target="_blank" rel="noopener noreferrer">
+            Maakali Seti Cascade · Scribd ↗
+          </a>
         </div>
       </div>
     </section>

@@ -5,15 +5,28 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Waves, Zap, Clock, Dam, Fan, UtilityPole } from "lucide-react";
 import valley from "../img/river-valley.png";
 import survey from "../img/seti-river-survey.png";
-import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight, Pause, Play, SkipForward } from "lucide-react";
 import { api, Slide } from "../slides";
 
 const defaults: Slide[] = [valley,survey].map((id,i)=>({
   id, type:"image/png", ad:false, title:i?"Seti River survey":"Bajhang river valley"
 }));
-defaults.unshift({id:"/media/seti.jpg",type:"image/jpeg",title:"Seti River valley in Bajhang",ad:false});
+defaults.unshift({id:"/media/seti-hero.jpg",type:"image/jpeg",title:"Seti River valley in Bajhang",ad:false});
 const photos = ["Community members at a meeting", "Outdoor public hearing", "Speakers at the public hearing", "Residents gathered outside the meeting hall"];
+const visits = [
+  "Two visitors at the Thalara bridge entrance",
+  "Residents listening during the outdoor discussion",
+  "Group portrait after the public hearing",
+  "Visitors outside the Thalara ward office",
+  "Public hearing participants seated at the front of the hall",
+  "Suspension bridge beside the forest office in Malumela",
+];
+const galleryPhotos = [
+  ...photos.map((alt,i)=>({alt,url:"/media/meeting-"+(i+1)+".jpeg"})),
+  ...visits.map((alt,i)=>({alt,url:"/media/community-"+(i+2)+".jpeg"})),
+];
+const galleryVideos = ["meeting-5","meeting-6","community-8","community-9","community-10"];
 
 const systems = [
   { icon: Dam, title: "River Intake", description: "The intake will divert water from the Seti River. Settling basins will remove sediment before the water enters the headrace tunnel." },
@@ -31,45 +44,64 @@ const Home = () => {
   const [slides,setSlides] = useState(defaults);
   const [index,setIndex] = useState(0);
   const [paused,setPaused] = useState(false);
-  const video = useRef<HTMLVideoElement>(null);
-  const current = slides[index];
-  const src = "/api/media/"+current.id;
+  const [ad,setAd] = useState<Slide | null>(() =>
+    location.hash && location.hash !== "#home" ? null :
+    {id:"/media/intro.mp4",type:"video/mp4",title:"Project introduction",ad:true}
+  );
+  const src = ad?.id.startsWith("/") ? ad.id : "/api/media/"+ad?.id;
   const move = (step:number)=>setIndex(i=>(i+slides.length+step)%slides.length);
   useEffect(()=>{
     if (!import.meta.env.DEV) return;
     api("slides").then((list:Slide[])=>{
       const photos = list.filter(s=>!s.ad);
-      setSlides([...list.filter(s=>s.ad),...(photos.length?photos:defaults)]);
+      setAd(previous=>previous && (list.find(s=>s.ad) ?? previous));
+      setSlides(photos.length?photos:defaults);
     }).catch(()=>{}); // Static previews use the bundled project photos.
   },[]);
   useEffect(()=>{
-    if (paused) { video.current?.pause(); return; }
-    if (video.current) {
-      const player = video.current;
-      player.play().catch(()=>{if(player===video.current) setPaused(true)});
-      return;
+    if (ad) {
+      const close = () => setAd(null);
+      const escape = (event:KeyboardEvent) => { if(event.key==="Escape") close(); };
+      const overflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      window.addEventListener("keydown",escape);
+      const timeout = ad.type.startsWith("image/") ? setTimeout(close,7000) : undefined;
+      return ()=>{
+        document.body.style.overflow = overflow;
+        window.removeEventListener("keydown",escape);
+        clearTimeout(timeout);
+      };
     }
+    if (paused || slides.length < 2) return;
     const timer = setTimeout(()=>setIndex(i=>(i+1)%slides.length),7000);
     return ()=>clearTimeout(timer);
-  },[current,paused,slides]);
+  },[ad,index,paused,slides]);
   return (
     <div id="home" className="min-h-screen">
       {/* Hero Section */}
       <section
         className="relative min-h-screen pt-24 pb-24 flex items-center justify-center"
         aria-label="Project slideshow"
-        style={{ backgroundColor: current.ad ? "white" : "#171717" }}
+        style={{ backgroundColor: "#171717" }}
       >
-        {current.ad ? <div className="absolute inset-x-0 top-20 bottom-20">
-          {current.type==="video/mp4" ?
-            <video ref={video} key={src} src={src} muted controls playsInline aria-label={current.title}
-              onPlay={()=>setPaused(false)} onPause={e=>{if(!e.currentTarget.ended)setPaused(true)}}
-              onEnded={()=>move(1)} onError={()=>move(1)} className="w-full h-full object-contain"/> :
-            <img src={src} alt={current.title} className="w-full h-full object-contain animate-fade-in"/>}
-        </div> : <div className="absolute inset-0 opacity-50">
-          {slides.map((s,i)=>!s.ad && <img key={s.id} src={defaults.includes(s)?s.id:"/api/media/"+s.id} alt={s.title} aria-hidden={index!==i} className={"absolute inset-0 w-full h-full object-cover transition-opacity duration-700 "+(index===i?"opacity-100":"opacity-0")}/>)}
+        {ad && <div role="dialog" aria-modal="true" aria-label="Project advertisement"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-6">
+          <div className="relative flex flex-col items-end gap-3">
+            <button autoFocus onClick={()=>setAd(null)} className="flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-neutral-900 shadow-lg hover:bg-neutral-100">
+              Skip <SkipForward size={16}/>
+            </button>
+            {ad.type==="video/mp4" ?
+              <video key={src} src={src} autoPlay muted controls playsInline aria-label={ad.title}
+                onEnded={()=>setAd(null)} onError={()=>setAd(null)}
+                className="max-h-[calc(100dvh-7rem)] max-w-[94vw] rounded-2xl shadow-2xl"/> :
+              <img src={src} alt={ad.title} className="max-h-[calc(100dvh-7rem)] max-w-[94vw] rounded-2xl shadow-2xl"/>}
+          </div>
         </div>}
-        <div hidden={current.ad} className="relative z-10 container mx-auto px-4 text-center text-white">
+        <div className="absolute inset-0">
+          {slides.map((s,i)=>!s.ad && <img key={s.id} fetchPriority={i===0?"high":"auto"} src={defaults.includes(s)?s.id:"/api/media/"+s.id} alt={s.title} aria-hidden={index!==i} className={"absolute inset-0 w-full h-full object-cover transition-opacity duration-700 "+(index===i?"opacity-100":"opacity-0")}/>)}
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.12),rgba(0,0,0,.55)_42%,rgba(0,0,0,.58)_65%,rgba(0,0,0,.18))]" />
+        </div>
+        <div className="relative z-10 container mx-auto px-4 text-center text-white">
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-serif font-bold mb-6 animate-fade-in">
             Malumela Hydroelectric Project
           </h1>
@@ -97,7 +129,6 @@ const Home = () => {
           </div>
         </div>
         {slides.length>1 && <div className="absolute bottom-5 flex items-center gap-1 text-white rounded-full bg-black/40 px-2">
-          {current.ad && <button className="px-2 text-sm font-semibold" onClick={()=>move(1)}>Skip</button>}
           <button aria-label="Previous slide" className="p-2" onClick={()=>move(-1)}><ChevronLeft/></button>
           {slides.map((s,i)=><button key={s.id} aria-label={"Slide "+(i+1)} aria-current={index===i} onClick={()=>setIndex(i)} className="px-1 py-4">
             <span className={"block rounded-full h-2 w-2 "+(i===index?"bg-white":"bg-white/40")}/>
@@ -234,19 +265,30 @@ const Home = () => {
         </div>
       </section>
       <Cascade />
+      <section id="community" className="border-t py-16">
+        <div className="mx-auto max-w-6xl px-4">
+          <h2 className="font-serif text-4xl font-bold text-neutral-900">Talking with People</h2>
+          <p className="mt-5 max-w-3xl leading-relaxed text-gray-700">
+            We sat down with residents in Bajhang to share our plans for the Malumela Hydroelectric Project and hear what the project means to them. We were encouraged by the enthusiasm and support people expressed. One message came through clearly: residents want to be part of the decisions that affect their community. As the project moves forward, we’re committed to sharing updates, listening to local concerns and working together on the next steps.
+          </p>
+          <div className="mt-8 grid gap-6 sm:grid-cols-2">
+            <img src="/media/community-0.jpeg" alt="Residents seated in a courtyard facing the speakers at a public hearing" loading="lazy" className="w-full aspect-video rounded-lg"/>
+            <img src="/media/community-1.jpeg" alt="Community members reading handouts during an indoor meeting" loading="lazy" className="w-full aspect-video rounded-lg"/>
+          </div>
+        </div>
+      </section>
       <News />
       <section id="gallery" className="bg-stone-50 py-16">
         <div className="container mx-auto px-4">
           <h2 className="font-serif text-4xl font-bold text-neutral-900 text-center mb-10">Gallery</h2>
           <div className="grid sm:grid-cols-2 gap-6">
-            {photos.map((alt,i)=>{
-              const url = "/media/meeting-"+(i+1)+".jpeg";
-              return <a href={url} key={url} target="_blank" rel="noreferrer">
-                <img src={url} alt={alt} loading="lazy" className="w-full aspect-video object-cover rounded-lg shadow-md"/>
+            {galleryPhotos.map(({alt,url})=>(
+              <a href={url} key={url} target="_blank" rel="noreferrer">
+                <img src={url} alt={alt} loading="lazy" className="w-full aspect-video object-contain bg-stone-100 rounded-lg shadow-md"/>
               </a>
-            })}
-            {[5,6].map(n=><video key={n} controls playsInline preload="metadata" aria-label={"Gallery video "+(n-4)}
-              src={"/media/meeting-"+n+".mp4"} className="w-full aspect-video bg-black rounded-lg shadow-md"/>)}
+            ))}
+            {galleryVideos.map((name,i)=><video key={name} controls playsInline preload="metadata" aria-label={"Gallery video "+(i+1)}
+              src={"/media/"+name+".mp4"} className="w-full aspect-video bg-black rounded-lg shadow-md"/>)}
           </div>
         </div>
       </section>
