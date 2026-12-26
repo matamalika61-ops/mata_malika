@@ -48,7 +48,7 @@ const projects = [
 export default function Cascade() {
   return <section id="cascade" className="border-t py-16 text-neutral-900">
     <div className="mx-auto px-4 max-w-6xl">
-      <h1 className="font-serif font-bold text-4xl text-center">Two projects on the Seti River</h1>
+      <h2 className="font-serif font-bold text-4xl text-center">Two projects on the Seti River</h2>
       <p className="max-w-3xl mx-auto text-center text-gray-600 leading-relaxed mt-5">
         The two proposed stations would use the same water in sequence. Their designs share a catchment of 2,569 km² and include about 15.3 km of headrace tunnels.
       </p>

@@ -8,7 +8,7 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {/* Company Info */}
           <div className="space-y-4">
-            <a href="/"><Brand /></a>
+            <a href="#home"><Brand /></a>
             <p className="text-neutral-600 leading-relaxed">
               Mata Malika Energy Multiple Private Limited
             </p>
@@ -21,7 +21,7 @@ const Footer = () => {
               {sections.map((link) => (
                 <li key={link.name}>
                   <a
-                    href={link.path}
+                    href={"#"+link.key}
                     className="text-neutral-600 hover:text-neutral-900 transition-colors duration-200"
                   >
                     {link.name}

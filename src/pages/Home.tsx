@@ -157,7 +157,7 @@ const Home = () => {
               size="lg"
               className="bg-white border border-neutral-300 shadow-sm hover:bg-neutral-100 text-neutral-900 font-semibold px-8 py-4 text-lg rounded-lg transition-all duration-200 hover:shadow-xl "
             >
-              <a href="/project/">Explore the Project</a>
+              <a href="#project">Explore the Project</a>
             </Button>
             <Button
               asChild
@@ -165,7 +165,7 @@ const Home = () => {
               size="lg"
               className="border-white text-white bg-transparent hover:bg-white hover:text-neutral-900 font-semibold px-8 py-4 text-lg rounded-lg transition-all duration-200"
             >
-              <a href="/facts/">Key Figures</a>
+              <a href="#facts">Key Figures</a>
             </Button>
           </div>
         </div>
@@ -187,7 +187,7 @@ export const pages = {
   home: Home,
   facts: () => (
       <section id="facts" className="py-16 bg-white border-b">
-        <h1 className="text-center text-4xl font-serif font-bold mb-12">Key Figures</h1>
+        <h2 className="text-center text-4xl font-serif font-bold mb-12">Key Figures</h2>
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {stats.map((stat, index) => (
@@ -206,7 +206,7 @@ export const pages = {
                   {stat.number}
                 </h3>
                 <p className="text-gray-700 font-medium">{stat.label}</p>
-                {stat.icon === Waves && <a className="underline underline-offset-4" href="/cascade/">Compare estimates</a>}
+                {stat.icon === Waves && <a className="underline underline-offset-4" href="#cascade">Compare estimates</a>}
               </div>
             ))}
           </div>
@@ -216,7 +216,7 @@ export const pages = {
   mission: () => (
       <section id="mission" className="bg-white border-b py-16">
         <div className="container mx-auto px-4 grid lg:grid-cols-3 gap-8">
-          <h1 className="font-serif text-4xl font-bold text-neutral-900">Our Mission</h1>
+          <h2 className="font-serif text-4xl font-bold text-neutral-900">Our Mission</h2>
           <div className="lg:col-span-2 max-w-3xl space-y-5 leading-relaxed text-gray-600">
             <p>
               Mata Malika Energy is committed to harnessing Nepal’s immense hydropower potential to build a sustainable, energy-secure, and economically prosperous nation. Our mission is to contribute to Nepal’s growing energy demand through the development of reliable, clean, and environmentally responsible hydropower projects.
@@ -239,9 +239,9 @@ export const pages = {
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div className="space-y-6">
-              <h1 className="text-4xl md:text-4xl font-serif font-bold text-neutral-900">
+              <h2 className="text-4xl md:text-4xl font-serif font-bold text-neutral-900">
                 About the Project
-              </h1>
+              </h2>
               <p className="text-l text-gray-600 leading-relaxed">
                 Mata Malika Energy Multiple Private Limited plans to harness the Seti River in Thalara, Bajhang, to supply Nepal's national grid. The proposed intake and powerhouse are on the left bank near Tamil village, about 20 km south of Chainpur Bazar.
               </p>
@@ -252,12 +252,12 @@ export const pages = {
                 size="lg"
                 className="bg-white border border-neutral-300 shadow-sm hover:bg-neutral-100 text-neutral-900 font-semibold px-8 py-4"
               >
-                <a href="/infrastructure/">Explore Infrastructure</a>
+                <a href="#infrastructure">Explore Infrastructure</a>
               </Button>
             </div>
             <div className="relative">
               <img
-                src={survey} loading="lazy"
+                src={survey} width={620} height={432} loading="lazy"
                 alt="Survey equipment beside the Seti River corridor in Bajhang"
                 className="rounded-lg shadow-2xl w-full h-auto"
               />
@@ -271,9 +271,9 @@ export const pages = {
       <section id="infrastructure" className="py-20 bg-white">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <h1 className="text-4xl md:text-4xl font-serif font-bold text-neutral-900 mb-6">
+            <h2 className="text-4xl md:text-4xl font-serif font-bold text-neutral-900 mb-6">
               Project Infrastructure
-            </h1>
+            </h2>
             <p className="text-l text-gray-600 max-w-3xl mx-auto leading-relaxed">
               From the river intake to the national grid, three systems will work together to generate and deliver electricity.
             </p>
@@ -320,7 +320,7 @@ export const pages = {
   community: () => (
       <section id="community" className="border-t py-16">
         <div className="mx-auto max-w-6xl px-4">
-          <h1 className="font-serif text-4xl font-bold text-neutral-900">Talking with People</h1>
+          <h2 className="font-serif text-4xl font-bold text-neutral-900">Talking with People</h2>
           <p className="mt-5 max-w-3xl leading-relaxed text-gray-700">
             We sat down with residents in Bajhang to share our plans for the Malumela Hydroelectric Project and hear what the project means to them. We were encouraged by the enthusiasm and support people expressed. One message came through clearly: residents want to be part of the decisions that affect their community. As the project moves forward, we’re committed to sharing updates, listening to local concerns and working together on the next steps.
           </p>
@@ -337,14 +337,14 @@ export const pages = {
   gallery: () => (
       <section id="gallery" className="bg-stone-50 py-16">
         <div className="container mx-auto px-4">
-          <h1 className="font-serif text-4xl font-bold text-neutral-900 text-center mb-10">Gallery</h1>
+          <h2 className="font-serif text-4xl font-bold text-neutral-900 text-center mb-10">Gallery</h2>
           <div className="grid sm:grid-cols-2 gap-6">
             {galleryPhotos.map(({alt,url})=>(
               <a href={url} key={url} target="_blank" rel="noreferrer">
                 <img src={url} alt={alt} loading="lazy" className="w-full aspect-video object-contain bg-stone-100 rounded-lg shadow-md"/>
               </a>
             ))}
-            {galleryVideos.map((name,i)=><video key={name} controls playsInline preload="metadata" aria-label={"Gallery video "+(i+1)}
+            {galleryVideos.map((name,i)=><video key={name} controls playsInline preload="none" aria-label={"Gallery video "+(i+1)}
               src={"/media/"+name+".mp4"} className="w-full aspect-video bg-black rounded-lg shadow-md"/>)}
           </div>
         </div>

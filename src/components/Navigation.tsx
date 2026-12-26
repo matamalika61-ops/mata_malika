@@ -8,13 +8,18 @@ const Navigation = () => {
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const active = location.pathname.replace(/\/?$/, "/");
+  const [active, setActive] = useState("/");
 
   useEffect(() => {
+    const targets = sections.map(item => ({...item, node:document.getElementById(item.key)}));
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
+      const current = targets.filter(item => item.node && item.node.getBoundingClientRect().top <= 110);
+      setActive(current.at(-1)?.path || "/");
     };
 
+    const target = document.getElementById(location.hash.slice(1));
+    if (target) target.scrollIntoView({behavior:"instant"});
     handleScroll();
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
@@ -31,14 +36,15 @@ const Navigation = () => {
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <a href="/" className="flex text-neutral-900" onClick={() => setIsMobileMenuOpen(false)}><Brand /></a>
+          <a href="#home" className="flex text-neutral-900" onClick={() => setIsMobileMenuOpen(false)}><Brand /></a>
 
           {/* Desktop Navigation */}
           <div className="hidden xl:flex items-center space-x-5">
             {sections.map((item) => (
               <a
                 key={item.name}
-                href={item.path}
+                href={"#"+item.key}
+                aria-current={active === item.path ? "location" : undefined}
                 className={`text-sm font-medium transition-colors duration-200 ${
                   active === item.path
                     ? "text-neutral-900 border-b-2 border-neutral-900 pb-1"
@@ -80,7 +86,8 @@ const Navigation = () => {
               {sections.map((item) => (
                 <a
                   key={item.name}
-                  href={item.path}
+                  href={"#"+item.key}
+                  aria-current={active === item.path ? "location" : undefined}
                   className={`text-sm font-medium transition-colors duration-200 ${
                     active === item.path
                       ? "text-neutral-900"
