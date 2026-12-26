@@ -8,7 +8,7 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {/* Company Info */}
           <div className="space-y-4">
-            <a href="#home"><Brand /></a>
+            <a href="/"><Brand /></a>
             <p className="text-neutral-600 leading-relaxed">
               Mata Malika Energy Multiple Private Limited
             </p>
@@ -31,18 +31,7 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Project Details
-            </h4>
-            <ul className="space-y-2 text-neutral-600">
-              <li>Seti River</li>
-              <li>Peaking run-of-river</li>
-              <li>72 MW capacity</li>
-              <li>132 kV grid connection</li>
-            </ul>
-          </div>
-          <div className="space-y-4">
-            <h4 className="text-lg font-semibold text-neutral-900">
-              Contact Info */}
+
           <div className="space-y-4">
             <h4 className="text-lg font-semibold text-neutral-900">
               Contact Info

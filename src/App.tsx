@@ -1,31 +1,18 @@
 import React from "react";
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-
 import Layout from "./components/Layout";
-import Home from "./pages/Home";
-const Admin = React.lazy(() => import("./pages/Admin"));
+import { pages } from "./pages/Home";
+import { sections } from "./routes";
 
-const queryClient = new QueryClient();
+const Admin = import.meta.env.DEV ? React.lazy(() => import("./pages/Admin")) : null;
+const path = location.pathname.replace(/\/?$/, "/");
+const legacy = sections.find(s => "#" + s.key === location.hash);
+if (path === "/" && legacy && legacy.key !== "home") location.replace(legacy.path);
 
-const App = () => {
-  return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <Routes>
-            <Route path="/admin" element={<React.Suspense fallback="Loading..."><Admin /></React.Suspense>} />
-            <Route path="/" element={<Layout><Home /></Layout>} />
-          </Routes>
-        </BrowserRouter>
-      </TooltipProvider>
-    </QueryClientProvider>
-  );
-};
-
-export default App;
+export default function App() {
+  if (Admin && path === "/admin/") {
+    return <React.Suspense fallback="Loading..."><Admin /></React.Suspense>;
+  }
+  const section = sections.find(s => s.path === path);
+  const Page = section && pages[section.key];
+  return <Layout>{Page ? <Page /> : <a href="/">Return home</a>}</Layout>;
+}

@@ -1,16 +1,6 @@
 import { Waves } from "lucide-react";
 
-export const sections = [
-  { name: "Home", path: "#home" },
-  { name: "Key Figures", path: "#facts" },
-  { name: "Our Mission", path: "#mission" },
-  { name: "About the Project", path: "#project" },
-  { name: "Infrastructure", path: "#infrastructure" },
-  { name: "Cascade", path: "#cascade" },
-  { name: "Community", path: "#community" },
-  { name: "News", path: "#news" },
-  { name: "Gallery", path: "#gallery" },
-];
+export { sections } from "../routes";
 
 export function Brand() {
   return (

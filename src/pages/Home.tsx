@@ -5,8 +5,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Waves, Zap, Clock, Dam, Fan, UtilityPole } from "lucide-react";
 import valley from "../img/river-valley.png";
 import survey from "../img/seti-river-survey.png";
-import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, Pause, Play, SkipForward } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Pause, Play, SkipForward, Volume2, VolumeX } from "lucide-react";
 import { api, Slide } from "../slides";
 
 const defaults: Slide[] = [valley,survey].map((id,i)=>({
@@ -45,10 +45,33 @@ const Home = () => {
   const [index,setIndex] = useState(0);
   const [paused,setPaused] = useState(false);
   const [ad,setAd] = useState<Slide | null>(() =>
-    location.hash && location.hash !== "#home" ? null :
-    {id:"/media/intro.mp4",type:"video/mp4",title:"Project introduction",ad:true}
+    (location.hash && location.hash !== "#home") || document.referrer.startsWith(location.origin + "/") ? null :
+    {id:"/media/opening.mp4",type:"video/mp4",title:"Project introduction",ad:true}
   );
   const src = ad?.id.startsWith("/") ? ad.id : "/api/media/"+ad?.id;
+  const player = useRef<HTMLVideoElement>(null);
+  const [started,setStarted] = useState(false);
+  const [muted,setMuted] = useState(false);
+  const [needsTap,setNeedsTap] = useState(false);
+
+  useEffect(()=>{
+    const video = player.current;
+    if (!video) return;
+    let active = true;
+    async function start() {
+      try {
+        await video.play();
+      } catch {
+        if (!active) return;
+        video.muted = true;
+        try { await video.play(); }
+        catch { if (active) setNeedsTap(true); }
+      }
+    }
+    start();
+    return ()=>{ active = false; };
+  },[src]);
+
   const move = (step:number)=>setIndex(i=>(i+slides.length+step)%slides.length);
   useEffect(()=>{
     if (!import.meta.env.DEV) return;
@@ -77,28 +100,46 @@ const Home = () => {
     return ()=>clearTimeout(timer);
   },[ad,index,paused,slides]);
   return (
-    <div id="home" className="min-h-screen">
+    <div id="home" className="min-h-[calc(100svh-5rem)]">
       {/* Hero Section */}
       <section
-        className="relative min-h-screen pt-24 pb-24 flex items-center justify-center"
+        className="relative min-h-[calc(100svh-5rem)] pt-24 pb-24 flex items-center justify-center"
         aria-label="Project slideshow"
         style={{ backgroundColor: "#171717" }}
       >
         {ad && <div role="dialog" aria-modal="true" aria-label="Project advertisement"
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-6">
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 backdrop-blur-sm">
           <div className="relative flex flex-col items-end gap-3">
-            <button autoFocus onClick={()=>setAd(null)} className="flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-neutral-900 shadow-lg hover:bg-neutral-100">
-              Skip <SkipForward size={16}/>
-            </button>
+            <div className="flex gap-2">
+              {ad.type==="video/mp4" && !needsTap && <button
+                className="flex items-center gap-2 rounded-full bg-black/60 border border-white/40 px-4 py-2 text-sm font-medium text-white"
+                aria-label={muted?"Enable sound":"Mute sound"}
+                onClick={()=>{if(player.current) player.current.muted=!player.current.muted}}>
+                {muted?<><VolumeX size={18}/>Sound on</>:<Volume2 size={18}/>}
+              </button>}
+              <button autoFocus onClick={()=>setAd(null)} className="flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-neutral-900 shadow-lg hover:bg-neutral-100 focus-visible:ring-2">
+                Skip <SkipForward size={16}/>
+              </button>
+            </div>
             {ad.type==="video/mp4" ?
-              <video key={src} src={src} autoPlay muted controls playsInline aria-label={ad.title}
-                onEnded={()=>setAd(null)} onError={()=>setAd(null)}
-                className="max-h-[calc(100dvh-7rem)] max-w-[94vw] rounded-2xl shadow-2xl"/> :
+              <div className="relative aspect-video w-[min(96vw,calc((100dvh_-_6rem)*1.7778))] overflow-hidden rounded-2xl shadow-2xl">
+                <video ref={player} key={src} src={src} preload="auto" playsInline aria-label={ad.title}
+                  poster={src==="/media/opening.mp4"?"/media/opening.jpg":undefined}
+                  onVolumeChange={e=>setMuted(e.currentTarget.muted)}
+                  onPlaying={()=>{setStarted(true);setNeedsTap(false)}}
+                  onEnded={()=>setAd(null)} onError={()=>setAd(null)}
+                  className="w-full h-full object-contain bg-black"/>
+                {needsTap && <button className="absolute inset-0 m-auto flex h-12 w-fit items-center gap-2 rounded-full bg-white px-5 font-medium"
+                  onClick={()=>{
+                    const video=player.current;
+                    if(video){video.muted=false;video.play().catch(()=>setAd(null));}
+                  }}><Play size={18}/>Play with sound</button>}
+              </div> :
               <img src={src} alt={ad.title} className="max-h-[calc(100dvh-7rem)] max-w-[94vw] rounded-2xl shadow-2xl"/>}
           </div>
         </div>}
         <div className="absolute inset-0">
-          {slides.map((s,i)=>!s.ad && <img key={s.id} fetchPriority={i===0?"high":"auto"} src={defaults.includes(s)?s.id:"/api/media/"+s.id} alt={s.title} aria-hidden={index!==i} className={"absolute inset-0 w-full h-full object-cover transition-opacity duration-700 "+(index===i?"opacity-100":"opacity-0")}/>)}
+          {slides.map((s,i)=>(!ad || (started && i===0)) && <img key={s.id} fetchPriority={ad?"low":i===0?"high":"auto"} src={defaults.includes(s)?s.id:"/api/media/"+s.id} alt={s.title} aria-hidden={index!==i} className={"absolute inset-0 w-full h-full object-cover transition-opacity duration-700 "+(index===i?"opacity-100":"opacity-0")}/>)}
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.12),rgba(0,0,0,.55)_42%,rgba(0,0,0,.58)_65%,rgba(0,0,0,.18))]" />
         </div>
         <div className="relative z-10 container mx-auto px-4 text-center text-white">
@@ -116,7 +157,7 @@ const Home = () => {
               size="lg"
               className="bg-white border border-neutral-300 shadow-sm hover:bg-neutral-100 text-neutral-900 font-semibold px-8 py-4 text-lg rounded-lg transition-all duration-200 hover:shadow-xl "
             >
-              <a href="#project">Explore the Project</a>
+              <a href="/project/">Explore the Project</a>
             </Button>
             <Button
               asChild
@@ -124,7 +165,7 @@ const Home = () => {
               size="lg"
               className="border-white text-white bg-transparent hover:bg-white hover:text-neutral-900 font-semibold px-8 py-4 text-lg rounded-lg transition-all duration-200"
             >
-              <a href="#facts">Key Figures</a>
+              <a href="/facts/">Key Figures</a>
             </Button>
           </div>
         </div>
@@ -138,8 +179,15 @@ const Home = () => {
         </div>}
       </section>
 
-      {/* Stats Section */}
+    </div>
+  );
+};
+
+export const pages = {
+  home: Home,
+  facts: () => (
       <section id="facts" className="py-16 bg-white border-b">
+        <h1 className="text-center text-4xl font-serif font-bold mb-12">Key Figures</h1>
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {stats.map((stat, index) => (
@@ -158,16 +206,17 @@ const Home = () => {
                   {stat.number}
                 </h3>
                 <p className="text-gray-700 font-medium">{stat.label}</p>
-                {stat.icon === Waves && <a className="underline underline-offset-4" href="#cascade">Compare estimates</a>}
+                {stat.icon === Waves && <a className="underline underline-offset-4" href="/cascade/">Compare estimates</a>}
               </div>
             ))}
           </div>
         </div>
       </section>
-
+  ),
+  mission: () => (
       <section id="mission" className="bg-white border-b py-16">
         <div className="container mx-auto px-4 grid lg:grid-cols-3 gap-8">
-          <h2 className="font-serif text-4xl font-bold text-neutral-900">Our Mission</h2>
+          <h1 className="font-serif text-4xl font-bold text-neutral-900">Our Mission</h1>
           <div className="lg:col-span-2 max-w-3xl space-y-5 leading-relaxed text-gray-600">
             <p>
               Mata Malika Energy is committed to harnessing Nepal’s immense hydropower potential to build a sustainable, energy-secure, and economically prosperous nation. Our mission is to contribute to Nepal’s growing energy demand through the development of reliable, clean, and environmentally responsible hydropower projects.
@@ -184,15 +233,15 @@ const Home = () => {
           </div>
         </div>
       </section>
-
-      {/* Project Overview */}
+  ),
+  project: () => (
       <section id="project" className="py-20 bg-white">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div className="space-y-6">
-              <h2 className="text-4xl md:text-4xl font-serif font-bold text-neutral-900">
+              <h1 className="text-4xl md:text-4xl font-serif font-bold text-neutral-900">
                 About the Project
-              </h2>
+              </h1>
               <p className="text-l text-gray-600 leading-relaxed">
                 Mata Malika Energy Multiple Private Limited plans to harness the Seti River in Thalara, Bajhang, to supply Nepal's national grid. The proposed intake and powerhouse are on the left bank near Tamil village, about 20 km south of Chainpur Bazar.
               </p>
@@ -203,7 +252,7 @@ const Home = () => {
                 size="lg"
                 className="bg-white border border-neutral-300 shadow-sm hover:bg-neutral-100 text-neutral-900 font-semibold px-8 py-4"
               >
-                <a href="#infrastructure">Explore Infrastructure</a>
+                <a href="/infrastructure/">Explore Infrastructure</a>
               </Button>
             </div>
             <div className="relative">
@@ -217,14 +266,14 @@ const Home = () => {
           </div>
         </div>
       </section>
-
-      {/* Infrastructure */}
+  ),
+  infrastructure: () => (
       <section id="infrastructure" className="py-20 bg-white">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-4xl font-serif font-bold text-neutral-900 mb-6">
+            <h1 className="text-4xl md:text-4xl font-serif font-bold text-neutral-900 mb-6">
               Project Infrastructure
-            </h2>
+            </h1>
             <p className="text-l text-gray-600 max-w-3xl mx-auto leading-relaxed">
               From the river intake to the national grid, three systems will work together to generate and deliver electricity.
             </p>
@@ -264,10 +313,14 @@ const Home = () => {
           </div>
         </div>
       </section>
-      <Cascade />
+  ),
+  cascade: () => (
+    <Cascade />
+  ),
+  community: () => (
       <section id="community" className="border-t py-16">
         <div className="mx-auto max-w-6xl px-4">
-          <h2 className="font-serif text-4xl font-bold text-neutral-900">Talking with People</h2>
+          <h1 className="font-serif text-4xl font-bold text-neutral-900">Talking with People</h1>
           <p className="mt-5 max-w-3xl leading-relaxed text-gray-700">
             We sat down with residents in Bajhang to share our plans for the Malumela Hydroelectric Project and hear what the project means to them. We were encouraged by the enthusiasm and support people expressed. One message came through clearly: residents want to be part of the decisions that affect their community. As the project moves forward, we’re committed to sharing updates, listening to local concerns and working together on the next steps.
           </p>
@@ -277,10 +330,14 @@ const Home = () => {
           </div>
         </div>
       </section>
-      <News />
+  ),
+  news: () => (
+    <News />
+  ),
+  gallery: () => (
       <section id="gallery" className="bg-stone-50 py-16">
         <div className="container mx-auto px-4">
-          <h2 className="font-serif text-4xl font-bold text-neutral-900 text-center mb-10">Gallery</h2>
+          <h1 className="font-serif text-4xl font-bold text-neutral-900 text-center mb-10">Gallery</h1>
           <div className="grid sm:grid-cols-2 gap-6">
             {galleryPhotos.map(({alt,url})=>(
               <a href={url} key={url} target="_blank" rel="noreferrer">
@@ -292,8 +349,5 @@ const Home = () => {
           </div>
         </div>
       </section>
-    </div>
-  );
+  ),
 };
-
-export default Home;

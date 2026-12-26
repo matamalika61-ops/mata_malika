@@ -12,7 +12,7 @@ export default function News() {
   return (
     <section id="news" aria-labelledby="news-heading" className="border-t py-16 text-neutral-900">
       <div className="mx-auto max-w-6xl px-4">
-        <h2 id="news-heading" className="font-serif text-4xl font-bold mb-8">News &amp; Updates</h2>
+        <h1 id="news-heading" className="font-serif text-4xl font-bold mb-8">News &amp; Updates</h1>
         <p className="mb-5 text-sm text-neutral-600">Official letters require ChatGPT sign-in and access to the project archive.</p>
         <div className="divide-y border-y">
           {updates.map(({ date, source, title, body, links }) => (

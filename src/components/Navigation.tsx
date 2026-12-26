@@ -8,13 +8,11 @@ const Navigation = () => {
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [active, setActive] = useState("#home");
+  const active = location.pathname.replace(/\/?$/, "/");
 
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
-      const current = sections.filter(({path}) => (document.querySelector(path)?.getBoundingClientRect().top ?? Infinity) <= 100);
-      setActive(current.at(-1)?.path ?? "#home");
     };
 
     handleScroll();
@@ -33,10 +31,10 @@ const Navigation = () => {
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <a href="#home" className="flex text-neutral-900" onClick={() => setIsMobileMenuOpen(false)}><Brand /></a>
+          <a href="/" className="flex text-neutral-900" onClick={() => setIsMobileMenuOpen(false)}><Brand /></a>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center space-x-4 xl:space-x-8">
+          <div className="hidden xl:flex items-center space-x-5">
             {sections.map((item) => (
               <a
                 key={item.name}
@@ -53,7 +51,7 @@ const Navigation = () => {
           </div>
 
           {/* CTA Button */}
-          <div className="hidden lg:block">
+          <div className="hidden xl:block">
             <Button
               asChild
               className="bg-white border border-neutral-300 shadow-sm hover:bg-neutral-100 text-neutral-900 font-semibold px-6 py-2 rounded-lg transition-all duration-200 hover:shadow-lg"
@@ -68,7 +66,7 @@ const Navigation = () => {
             aria-expanded={isMobileMenuOpen}
             variant="ghost"
             size="sm"
-            className="lg:hidden"
+            className="xl:hidden"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           >
             {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -77,7 +75,7 @@ const Navigation = () => {
 
         {/* Mobile Menu */}
         {isMobileMenuOpen && (
-          <div className="lg:hidden mt-4 pb-4 border-t border-gray-200">
+          <div className="xl:hidden mt-4 pb-4 max-h-[70dvh] overflow-y-auto border-t border-gray-200">
             <div className="flex flex-col space-y-3 pt-4">
               {sections.map((item) => (
                 <a
