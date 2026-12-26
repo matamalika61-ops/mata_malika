@@ -58,10 +58,13 @@ const Footer = () => {
         </div>
 
         <div className="border-t border-neutral-200 mt-8 pt-8">
-          <div className="flex flex-col md:flex-row justify-center items-center">
+          <div className="flex flex-col items-center gap-2 text-center">
             <p className="text-neutral-600 text-sm">
               © {new Date().getFullYear()} Mata Malika Energy Multiple Private Limited. All rights
               reserved.
+            </p>
+            <p className="text-sm text-neutral-600">
+              Developed by <span className="font-medium text-neutral-900">Deep Jyoti AI Solution Pvt. Ltd.</span>
             </p>
           </div>
         </div>
